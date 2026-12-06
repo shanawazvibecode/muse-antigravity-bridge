@@ -1,0 +1,15 @@
+# Python / venv
+.venv/
+__pycache__/
+*.pyc
+*.log
+
+# Runtime & secrets (auto-generated per machine)
+local-link/config.json
+local-link/pairing.txt
+local-link/tunnel_config.yml
+local-link/jobs.log
+mcp-server/accounts.json
+mcp-server/mcp_cloud_token.txt
+mcp-server/heartbeats/
+mcp-server/jobs/
