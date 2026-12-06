@@ -13,3 +13,4 @@ mcp-server/accounts.json
 mcp-server/mcp_cloud_token.txt
 mcp-server/heartbeats/
 mcp-server/jobs/
+niches/*_pairing.txt

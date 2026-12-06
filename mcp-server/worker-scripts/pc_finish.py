@@ -29,8 +29,20 @@ for e in entries:
         continue
     try:
         src = INBOX / f"{job_id}.json"
+        niche = ""
         if src.exists():
+            try:
+                niche = str(json.loads(src.read_text(encoding="utf-8")).get("project_id", "")).strip().lower()
+            except Exception:
+                niche = ""
             shutil.move(str(src), str(BASE / dest / f"{job_id}.json"))
+        if dest == "done" and niche:
+            niche_dir = BASE / "by_niche" / niche
+            niche_dir.mkdir(parents=True, exist_ok=True)
+            for ext in (".mp4", ".webp", ".png", ".jpg"):
+                media_src = BASE / "outbox" / f"{job_id}{ext}"
+                if media_src.exists():
+                    shutil.copy2(str(media_src), str(niche_dir / media_src.name))
         marker = PROC / f"{job_id}.claim"
         if marker.exists():
             marker.unlink()

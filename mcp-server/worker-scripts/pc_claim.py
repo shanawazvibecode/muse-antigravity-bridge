@@ -5,10 +5,16 @@ claim marker in jobs/processing/<job_id>.claim (markers older than 15
 minutes count as stale and are reclaimed), creates the marker atomically
 and reports the job as claimed. Prints one JSON line: {"claimed": [...]}.
 """
+import argparse
 import json
 import os
 import time
 from pathlib import Path
+
+parser = argparse.ArgumentParser(description="Claim inbox jobs (optionally filtered by niche).")
+parser.add_argument("--niche", default="", help="Only claim jobs matching this project_id/niche prefix.")
+args, _ = parser.parse_known_args()
+NICHE = args.niche.strip().lower()
 
 BASE = Path(__file__).resolve().parent.parent / "jobs"
 INBOX = BASE / "inbox"
@@ -24,6 +30,14 @@ for jf in sorted(INBOX.glob("*.json")):
         break
     if jf.name == ".keep":
         continue
+    if NICHE:
+        try:
+            job_meta = json.loads(jf.read_text(encoding="utf-8"))
+            proj = str(job_meta.get("project_id", "")).strip().lower()
+        except Exception:
+            proj = ""
+        if proj != NICHE and not jf.stem.lower().startswith(f"{NICHE}_"):
+            continue
     job_id = jf.stem
     marker = PROC / f"{job_id}.claim"
     made = False
